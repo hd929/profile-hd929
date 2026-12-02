@@ -1,0 +1,125 @@
+.profile-celestial {
+    --moon-x: 78%;
+    --moon-y: 137px;
+    --moon-size: clamp(62px, 21cqi, 94px);
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+        radial-gradient(ellipse 85px 80px at var(--moon-x) var(--moon-y), #b27cff45, transparent 95%),
+        radial-gradient(ellipse 170px 235px at 85% 268px, #6538a736, transparent 95%),
+        radial-gradient(ellipse 140px 135px at 8% 415px, #545ea330, transparent 95%);
+}
+
+.card-inner > :where(.user-info, .social-row, .tab-nav, .tab-pane) {
+    position: relative;
+    z-index: 2;
+}
+
+.profile-celestial-moon {
+    position: absolute;
+    z-index: 1;
+    left: var(--moon-x);
+    top: var(--moon-y);
+    width: var(--moon-size);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%) rotate(-14deg);
+    filter: drop-shadow(0 0 6px #ac86fcab) drop-shadow(0 0 15px #7048ed70);
+}
+
+.profile-celestial-moon::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 50% 50%, transparent 62%, #c5abfb 66%, #f7ecff 69%, #d8bcff 71%),
+        linear-gradient(128deg, #eee4ff 8%, #af8bfc 42%, #9877e6 56%, #f1e1ff 92%);
+    mask-image: radial-gradient(circle at 65% 33%, transparent 55%, #000 57%);
+}
+
+.profile-celestial-moon::after {
+    content: "";
+    position: absolute;
+    top: 89%;
+    left: 31%;
+    width: 1px;
+    height: 115%;
+    transform: rotate(14deg);
+    transform-origin: top;
+    background: linear-gradient(#dfbbff00, #dac0ffe0 24%, #b48af35e 69%, #ab78e900);
+    box-shadow: 9px 28px 2px #be91ee65;
+}
+
+.profile-celestial-stars {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 490px;
+    background:
+        radial-gradient(circle 1.5px at 15% 101px, #f5e8ff 18%, #b38ae880 42%, transparent 100%),
+        radial-gradient(circle 2px at 91% 128px, #efddff 18%, #c998fc90 42%, transparent 100%),
+        radial-gradient(circle 1.5px at 67% 187px, #fff2ff 18%, #c897ff90 42%, transparent 100%),
+        radial-gradient(circle 2px at 93% 254px, #ecd8ff 18%, #d9b8ff90 42%, transparent 100%),
+        radial-gradient(circle 1.5px at 16% 302px, #efddff 18%, #c998fc90 42%, transparent 100%),
+        radial-gradient(circle 2px at 9% 367px, #f4e8ff 18%, #c7a1fd90 42%, transparent 100%),
+        radial-gradient(circle 1.5px at 88% 435px, #f5e8ff 18%, #b38ae880 42%, transparent 100%);
+    animation: profile-starlight 7s ease-in-out infinite alternate;
+}
+
+.profile-celestial-stars::before,
+.profile-celestial-stars::after {
+    content: "";
+    position: absolute;
+    width: 17px;
+    height: 17px;
+    background: radial-gradient(ellipse, #fff 0%, #eac3ff 21%, #ce80ff 53%, transparent 75%);
+    clip-path: polygon(50% 0, 59% 40%, 100% 50%, 59% 60%, 50% 100%, 41% 60%, 0 50%, 41% 40%);
+}
+
+.profile-celestial-stars::before {
+    left: 87%;
+    top: 197px;
+}
+
+.profile-celestial-stars::after {
+    left: 9%;
+    top: 320px;
+    transform: scale(.66);
+}
+
+.profile-celestial-reflection {
+    position: absolute;
+    right: 3%;
+    bottom: 12px;
+    width: 48%;
+    max-width: 220px;
+    height: 65px;
+    opacity: .55;
+    background:
+        radial-gradient(ellipse 32% 4% at 50% 38%, #e4dcff96, transparent 100%),
+        radial-gradient(ellipse 49% 5% at 61% 48%, #b8a8f0aa, transparent 100%),
+        radial-gradient(ellipse 42% 7% at 44% 60%, #ddd4ffb0, transparent 100%),
+        radial-gradient(ellipse 49% 8% at 61% 71%, #a599ec80, transparent 100%),
+        radial-gradient(ellipse 48% 47% at 51% 57%, #9781df43, transparent 100%);
+}
+
+@keyframes profile-starlight {
+    from { opacity: .53; }
+    to { opacity: .91; }
+}
+
+@media (max-width: 768px) {
+    .profile-celestial {
+        --moon-x: 81%;
+        --moon-y: 119px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-celestial-stars {
+        animation: none;
+    }
+}

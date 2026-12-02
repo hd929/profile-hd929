@@ -2,7 +2,7 @@
 // MESSAGE MODULE: Anonymous Guestbook Form
 // ==========================================
 
-import { showToast } from './core.js?v=9.3';
+import { showToast } from './core.js?v=10.0';
 
 let messageFormInitialized = false;
 export function initMessageForm() {
@@ -12,7 +12,18 @@ export function initMessageForm() {
     if (!anonForm) return;
 
     const msgInput = document.getElementById('anon-msg');
+    const charCountEl = document.getElementById('anon-char-count');
     const errorEl = document.getElementById('anon-error');
+    const maxLen = parseInt(msgInput?.getAttribute('maxlength') || '500', 10);
+
+    const updateCharCount = () => {
+        if (!charCountEl || !msgInput) return;
+        const len = msgInput.value.length;
+        charCountEl.textContent = `${len} / ${maxLen}`;
+        charCountEl.classList.toggle('near-limit', len >= Math.floor(maxLen * 0.88) && len < maxLen);
+        charCountEl.classList.toggle('at-limit', len >= maxLen);
+    };
+
     const setInlineError = (text) => {
         if (!errorEl) return;
         if (text) {
@@ -24,7 +35,17 @@ export function initMessageForm() {
         }
     };
     if (msgInput) {
-        msgInput.addEventListener('input', () => setInlineError(''));
+        msgInput.addEventListener('input', () => {
+            setInlineError('');
+            updateCharCount();
+        });
+        msgInput.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                anonForm.requestSubmit ? anonForm.requestSubmit() : anonForm.dispatchEvent(new Event('submit', { cancelable: true }));
+            }
+        });
+        updateCharCount();
     }
 
     let isSending = false;
@@ -58,6 +79,7 @@ export function initMessageForm() {
             const data = await res.json().catch(() => ({}));
             if (res.ok && data.success) {
                 anonForm.reset();
+                updateCharCount();
                 setInlineError('');
                 const safeName = name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 showToast(`💌 Thank you <b>${safeName}</b>, your message has been sent successfully!`);

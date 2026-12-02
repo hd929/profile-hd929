@@ -2,7 +2,7 @@
 // AUDIO MODULE: BGM Player, YouTube IFrame API, Visualizer
 // ==========================================
 
-import { cfg, formatTime } from './core.js?v=9.3';
+import { cfg, formatTime } from './core.js?v=10.0';
 
 export const audio = document.getElementById('bg-audio') || document.getElementById('bgm-audio');
 export const bgmPlayer = document.getElementById('bgm-player');
@@ -29,6 +29,81 @@ export let ytInterval = null;
 export let playlistVideos = [];
 export let currentTrackIndex = 0;
 let _playlistSyncState = { id: '', synced: false, promise: null, usingFallback: false };
+let _consecutiveErrors = 0;
+
+// Cached YouTube track titles for Playlist Drawer
+const YT_TITLES_STORAGE_KEY = 'profile_yt_titles_v1';
+let _trackTitles = {};
+try {
+    _trackTitles = JSON.parse(localStorage.getItem(YT_TITLES_STORAGE_KEY) || '{}') || {};
+} catch { _trackTitles = {}; }
+
+function saveTrackTitle(vidId, title) {
+    if (!vidId || !title || _trackTitles[vidId] === title) return;
+    _trackTitles[vidId] = title;
+    try { localStorage.setItem(YT_TITLES_STORAGE_KEY, JSON.stringify(_trackTitles)); } catch {}
+}
+
+function resolveVideoTitle(vidId) {
+    if (!vidId || _trackTitles[vidId]) return Promise.resolve(_trackTitles[vidId] || vidId);
+    return fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${encodeURIComponent(vidId)}&format=json`)
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+            if (d && d.title) {
+                saveTrackTitle(vidId, d.title);
+                return d.title;
+            }
+            return vidId;
+        })
+        .catch(() => vidId);
+}
+
+export function renderPlaylistPopup() {
+    const popup = document.getElementById('bgm-playlist-popup');
+    const itemsEl = document.getElementById('bgm-playlist-items');
+    const countEl = document.getElementById('bgm-playlist-count');
+    if (!popup || !itemsEl) return;
+
+    const list = playlistVideos.length > 0 ? playlistVideos : (Array.isArray(cfg.youtubePlaylistVideos) ? cfg.youtubePlaylistVideos : []);
+    if (countEl) countEl.textContent = `${list.length} tracks`;
+
+    itemsEl.innerHTML = '';
+    list.forEach((vid, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bgm-playlist-item' + (isYouTubePlaylistActive && idx === currentTrackIndex ? ' active' : '');
+        btn.dataset.vid = vid;
+
+        const idxSpan = document.createElement('span');
+        idxSpan.className = 'bgm-playlist-idx';
+        idxSpan.textContent = String(idx + 1).padStart(2, '0');
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'bgm-playlist-name';
+        nameSpan.textContent = _trackTitles[vid] || `Track ${idx + 1}`;
+
+        btn.appendChild(idxSpan);
+        btn.appendChild(nameSpan);
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (playlistVideos.length === 0 && list.length > 0) {
+                playlistVideos = [...list];
+            }
+            isYouTubePlaylistActive = true;
+            playPlaylistIndex(idx, true);
+            renderPlaylistPopup();
+        });
+        itemsEl.appendChild(btn);
+
+        if (!_trackTitles[vid]) {
+            resolveVideoTitle(vid).then(title => {
+                if (title && title !== vid && nameSpan.isConnected) {
+                    nameSpan.textContent = title;
+                }
+            });
+        }
+    });
+}
 
 function fetchFreshPlaylist(playlistId) {
     if (!playlistId) return Promise.resolve(null);
@@ -42,6 +117,7 @@ function fetchFreshPlaylist(playlistId) {
                 cfg.youtubePlaylistVideos = [...json.list];
                 playlistVideos = [...json.list];
                 _playlistSyncState.synced = true;
+                renderPlaylistPopup();
                 return playlistVideos;
             }
             return null;
@@ -116,7 +192,9 @@ export function syncYouTubeTrackInfo() {
     if (title && (vidId !== _lastSyncedVideoId || title !== _lastSyncedTitle)) {
         _lastSyncedVideoId = vidId || '';
         _lastSyncedTitle = title;
+        if (vidId) saveTrackTitle(vidId, title);
         setBgmTitle(title);
+        renderPlaylistPopup();
         if (vidId && bgmCoverImg) {
             const newCover = `https://img.youtube.com/vi/${vidId}/maxresdefault.jpg`;
             if (bgmCoverImg.src !== newCover) {
@@ -197,6 +275,7 @@ export function playYouTubeTrack(videoId, autoPlay = true) {
 export function playPlaylistIndex(index, autoPlay = true) {
     if (!playlistVideos || playlistVideos.length === 0) return;
     currentTrackIndex = ((index % playlistVideos.length) + playlistVideos.length) % playlistVideos.length;
+    renderPlaylistPopup();
     const vid = playlistVideos[currentTrackIndex];
     if (!vid || !ytPlayer) return;
     try {
@@ -307,7 +386,10 @@ export function initAudio() {
     }
     localStorage.removeItem('akari_bgm_volume');
     if (savedVol === null) savedVol = '0.5';
-    window.addEventListener('resize', resizeVisualizer);
+    window.addEventListener('resize', () => {
+        resizeVisualizer();
+        if (_lastSyncedTitle) setBgmTitle(_lastSyncedTitle);
+    });
     if (volumeSlider) {
         volumeSlider.value = savedVol;
         if (audio) audio.volume = parseFloat(savedVol);
@@ -623,6 +705,36 @@ export function initAudio() {
             }
         });
     }
+
+    // Playlist Drawer Toggle
+    const listBtn = document.getElementById('bgm-list-btn');
+    const listIcon = document.getElementById('bgm-list-icon');
+    const playlistPopup = document.getElementById('bgm-playlist-popup');
+    if (listBtn && playlistPopup) {
+        listBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const willOpen = playlistPopup.classList.contains('hidden');
+            playlistPopup.classList.toggle('hidden', !willOpen);
+            if (listIcon) listIcon.classList.toggle('active', willOpen);
+            if (willOpen) {
+                renderPlaylistPopup();
+                const activeItem = playlistPopup.querySelector('.bgm-playlist-item.active');
+                if (activeItem) activeItem.scrollIntoView({ block: 'nearest' });
+            }
+        });
+        document.addEventListener('click', (e) => {
+            if (!playlistPopup.classList.contains('hidden') && !playlistPopup.contains(e.target) && !listBtn.contains(e.target)) {
+                playlistPopup.classList.add('hidden');
+                if (listIcon) listIcon.classList.remove('active');
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !playlistPopup.classList.contains('hidden')) {
+                playlistPopup.classList.add('hidden');
+                if (listIcon) listIcon.classList.remove('active');
+            }
+        });
+    }
 }
 
 function resizeVisualizer() {
@@ -733,8 +845,11 @@ window.onYouTubeIframeAPIReady = function() {
             },
             'onError': (e) => {
                 console.warn('YouTube playback error:', e.data);
-                if (isYouTubePlaylistActive && playlistVideos.length > 1) {
+                _consecutiveErrors++;
+                if (isYouTubePlaylistActive && playlistVideos.length > 1 && _consecutiveErrors < playlistVideos.length) {
                     setTimeout(() => playNextInPlaylist(), 500);
+                } else {
+                    syncPlayIcons(false);
                 }
             },
             'onStateChange': (e) => {
@@ -742,6 +857,7 @@ window.onYouTubeIframeAPIReady = function() {
                 syncYouTubeTrackInfo();
 
                 if (e.data === YT.PlayerState.PLAYING) {
+                    _consecutiveErrors = 0;
                     if (volumeSlider) e.target.setVolume(parseFloat(volumeSlider.value) * 100);
                     syncPlayIcons(true);
                     ytDuration = ytPlayer.getDuration ? (ytPlayer.getDuration() || 0) : 0;

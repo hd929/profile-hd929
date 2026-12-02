@@ -2,8 +2,8 @@
 // CARD MODULE: 3D Tilt, Gyroscope, Tabs, Easter Eggs
 // ==========================================
 
-import { createSparkles, isTouch } from './effects.js?v=9.3';
-import { showToast } from './core.js?v=9.3';
+import { createSparkles, isTouch } from './effects.js?v=10.0';
+import { showToast } from './core.js?v=10.0';
 
 const card = document.getElementById('card');
 const container = document.querySelector('.cards-container') || card?.parentElement;
@@ -76,16 +76,36 @@ export function initTabs() {
         });
     }
 
-    tabBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const target = btn.getAttribute('data-tab');
-            tabBtns.forEach(b => b.classList.remove('active'));
-            tabPanes.forEach(p => p.classList.remove('active'));
+    const activateTab = (btn, focusBtn = false) => {
+        if (!btn) return;
+        const target = btn.getAttribute('data-tab');
+        tabBtns.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+        });
+        tabPanes.forEach(p => p.classList.remove('active'));
 
-            btn.classList.add('active');
-            const activePane = document.getElementById(target);
-            if (activePane) activePane.classList.add('active');
-            playTabSound();
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        if (focusBtn) btn.focus();
+        const activePane = document.getElementById(target);
+        if (activePane) activePane.classList.add('active');
+        playTabSound();
+    };
+
+    const tabsArr = Array.from(tabBtns);
+    tabsArr.forEach((btn, idx) => {
+        btn.addEventListener('click', () => activateTab(btn, false));
+        btn.addEventListener('keydown', (e) => {
+            let nextIdx = null;
+            if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabsArr.length;
+            else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabsArr.length) % tabsArr.length;
+            else if (e.key === 'Home') nextIdx = 0;
+            else if (e.key === 'End') nextIdx = tabsArr.length - 1;
+            if (nextIdx !== null) {
+                e.preventDefault();
+                activateTab(tabsArr[nextIdx], true);
+            }
         });
     });
 

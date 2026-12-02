@@ -20,17 +20,19 @@
     <meta name="twitter:title" content="Ajitana's Bio">
     <meta name="twitter:description" content="Discord Presence, Music Player & Bio">
     <meta name="twitter:image" content="https://ajitana.io.vn/assets/img/banner.jpg">
-    <!-- Canonical -->
+    <!-- Canonical & PWA Manifest -->
     <link rel="canonical" href="https://ajitana.io.vn/">
-    <link rel="icon" href="assets/img/favicon.png?v=2" type="image/png">
-    <link rel="shortcut icon" href="favicon.ico?v=2" type="image/x-icon">
-    <link rel="apple-touch-icon" href="assets/img/favicon.png?v=2">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="icon" href="assets/img/favicon.png?v=3" type="image/png">
+    <link rel="shortcut icon" href="favicon.ico?v=3" type="image/x-icon">
+    <link rel="apple-touch-icon" href="assets/img/favicon.png?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
     <link rel="dns-prefetch" href="https://cdn.discordapp.com">
     <link rel="dns-prefetch" href="https://i.ytimg.com">
-    <link rel="stylesheet" href="assets/css/style.css?v=9.5">
+    <link rel="stylesheet" href="assets/css/style.css?v=10.0">
+    <link rel="stylesheet" href="assets/css/profile-celestial.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></noscript>
@@ -57,7 +59,7 @@
 </head>
 <body>
     <!-- Background & Grid Overlay -->
-    <div class="bg-layer" style="background-image: url('assets/img/bg.jpg');"></div>
+    <div class="bg-layer"></div>
     <div class="ambient-glow-1"></div>
     <div class="ambient-glow-2"></div>
     <div class="grid-overlay"></div>
@@ -117,6 +119,12 @@
                             <div class="banner-overlay"></div>
                         </div>
 
+                        <div class="profile-celestial" aria-hidden="true">
+                            <span class="profile-celestial-moon"></span>
+                            <span class="profile-celestial-stars"></span>
+                            <span class="profile-celestial-reflection"></span>
+                        </div>
+
                         <!-- Avatar with Animated Discord Decoration (Centered) -->
                         <div class="avatar-wrapper" id="avatar-wrapper" title="Click 5 times for a surprise!">
                             <img id="avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar" class="avatar-img">
@@ -149,14 +157,14 @@
                         <div class="social-row" id="social-row"></div>
 
                         <!-- Navigation Tabs -->
-                        <div class="tab-nav">
-                            <button class="tab-btn active" data-tab="tab-profile"><i class="fa-solid fa-user"></i> Activity & Bio</button>
-                            <button class="tab-btn" data-tab="tab-setup"><i class="fa-solid fa-gamepad"></i> Setup & Games</button>
-                            <button class="tab-btn" data-tab="tab-message"><i class="fa-solid fa-paper-plane"></i> Message</button>
+                        <div class="tab-nav" role="tablist" aria-label="Profile sections">
+                            <button type="button" class="tab-btn active" role="tab" id="btn-tab-profile" aria-selected="true" aria-controls="tab-profile" data-tab="tab-profile"><i class="fa-solid fa-user" aria-hidden="true"></i> Activity & Bio</button>
+                            <button type="button" class="tab-btn" role="tab" id="btn-tab-setup" aria-selected="false" aria-controls="tab-setup" data-tab="tab-setup"><i class="fa-solid fa-gamepad" aria-hidden="true"></i> Setup & Games</button>
+                            <button type="button" class="tab-btn" role="tab" id="btn-tab-message" aria-selected="false" aria-controls="tab-message" data-tab="tab-message"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Message</button>
                         </div>
 
                         <!-- TAB 1: PROFILE / BIO -->
-                        <div class="tab-pane active" id="tab-profile">
+                        <div class="tab-pane active" id="tab-profile" role="tabpanel" aria-labelledby="btn-tab-profile">
 
                             <!-- Custom Status / Notes -->
                             <div class="activity-box">
@@ -246,7 +254,7 @@
                         </div>
 
                         <!-- TAB 2: SETUP & GAMES (populated from config.js) -->
-                        <div class="tab-pane" id="tab-setup">
+                        <div class="tab-pane" id="tab-setup" role="tabpanel" aria-labelledby="btn-tab-setup">
                             <div class="setup-section">
                                 <h3 class="setup-title"><i class="fa-solid fa-trophy"></i> Favorite Games</h3>
                                 <div class="fav-game-card"></div>
@@ -269,19 +277,23 @@
                         </div>
 
                         <!-- TAB 3: MESSAGE ME (GUESTBOOK) -->
-                        <div class="tab-pane" id="tab-message">
+                        <div class="tab-pane" id="tab-message" role="tabpanel" aria-labelledby="btn-tab-message">
                             <div class="message-box-container">
-                                <p class="message-desc"><i class="fa-solid fa-envelope-open-text"></i> Leave an anonymous note or message!</p>
+                                <p class="message-desc"><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i> Leave a note without giving your name. Your IP is used for spam protection and stays out of the Discord message.</p>
                                 <form id="anonymous-form" class="anon-form" novalidate>
                                     <div class="form-group">
-                                        <input type="text" id="anon-name" placeholder="Your Name or Tag (Optional)" maxlength="30" class="anon-input" aria-label="Your Name or Tag (Optional)">
+                                        <input type="text" id="anon-name" placeholder="Your Name or Tag (Optional)" maxlength="50" class="anon-input" aria-label="Your Name or Tag (Optional)">
                                     </div>
                                     <div class="form-group">
-                                        <textarea id="anon-msg" placeholder="Type your message here..." required maxlength="300" rows="4" class="anon-textarea" aria-label="Your message"></textarea>
+                                        <textarea id="anon-msg" placeholder="Type your message here..." required maxlength="500" rows="4" class="anon-textarea" aria-label="Your message"></textarea>
+                                        <div class="anon-meta-row">
+                                            <span class="anon-hint">Ctrl + Enter to send</span>
+                                            <span id="anon-char-count" class="anon-char-count">0 / 500</span>
+                                        </div>
                                     </div>
                                     <p id="anon-error" class="anon-error hidden" role="alert"></p>
                                     <button type="submit" id="anon-submit-btn" class="anon-submit-btn">
-                                        <i class="fa-solid fa-paper-plane"></i> Send Message
+                                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send Message
                                     </button>
                                 </form>
                             </div>
@@ -328,12 +340,20 @@
                             <button type="button" class="bgm-icon-btn" aria-label="Toggle Repeat" title="Repeat: All"><i class="fa-solid fa-repeat" id="bgm-repeat" aria-hidden="true"></i></button>
                         </div>
                         <div class="volume-popup-wrapper" id="volume-wrapper">
+                            <button type="button" class="bgm-icon-btn" id="bgm-list-btn" aria-label="Playlist" title="Playlist"><i class="fa-solid fa-list-ul" id="bgm-list-icon" aria-hidden="true"></i></button>
                             <button type="button" class="bgm-icon-btn" aria-label="Toggle Mute" title="Mute"><i class="fa-solid fa-volume-high" id="bgm-mute" aria-hidden="true"></i></button>
                             <div class="volume-popup hidden" id="volume-popup">
                                 <input type="range" id="bgm-volume" min="0" max="1" step="0.01" value="0.5" class="volume-slider" aria-label="Volume">
                             </div>
                         </div>
                     </div>
+                </div>
+                <div class="bgm-playlist-popup hidden" id="bgm-playlist-popup" role="region" aria-label="Playlist tracks">
+                    <div class="bgm-playlist-header">
+                        <span><i class="fa-solid fa-compact-disc" aria-hidden="true"></i> Playlist</span>
+                        <span class="bgm-playlist-count" id="bgm-playlist-count"></span>
+                    </div>
+                    <div class="bgm-playlist-items" id="bgm-playlist-items"></div>
                 </div>
                 <canvas id="audio-visualizer"></canvas>
             </div>
@@ -344,7 +364,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- Main Scripts -->
-    <script src="assets/js/config.js?v=9.4"></script>
-    <script type="module" src="assets/js/script.js?v=9.7"></script>
+    <script src="assets/js/config.js?v=10.0"></script>
+    <script type="module" src="assets/js/script.js?v=10.0"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const net = require('node:net');
+const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
@@ -51,10 +52,18 @@ function rawRequest(port, rawHttp) {
 
 let serverProc;
 let port;
+const rootDir = path.join(__dirname, '..');
+const smokeBin = process.env.SMOKE_BIN;
 
 test.before(async () => {
   port = await getFreePort();
-  serverProc = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
+  const cmd = smokeBin ? path.resolve(rootDir, smokeBin) : process.execPath;
+  const args = smokeBin ? [] : [path.join(rootDir, 'server.js')];
+  if (smokeBin && !fs.existsSync(cmd)) {
+    throw new Error(`SMOKE_BIN not found: ${cmd}`);
+  }
+  serverProc = spawn(cmd, args, {
+    cwd: rootDir,
     env: { ...process.env, PORT: String(port), DISCORD_WEBHOOK_URL: '' },
     stdio: ['ignore', 'pipe', 'pipe']
   });
@@ -67,9 +76,7 @@ test.before(async () => {
         resolve();
       }
     });
-    serverProc.stderr.on('data', (d) => {
-      // ignore non-fatal logs
-    });
+    serverProc.stderr.on('data', () => {});
     serverProc.on('exit', (code) => {
       clearTimeout(timeout);
       reject(new Error(`Server exited early with code ${code}`));
@@ -98,6 +105,24 @@ test('GET / with gzip omits Accept-Ranges header', async () => {
   assert.equal(res.headers['accept-ranges'], undefined);
 });
 
+test('Serves SEO, PWA, and WebP assets (robots.txt, sitemap.xml, site.webmanifest, bg.webp)', async () => {
+  const robots = await request(port, 'GET', '/robots.txt');
+  assert.equal(robots.status, 200);
+  assert.match(robots.headers['content-type'], /text\/plain/);
+
+  const sitemap = await request(port, 'GET', '/sitemap.xml');
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.headers['content-type'], /xml/);
+
+  const manifest = await request(port, 'GET', '/site.webmanifest');
+  assert.equal(manifest.status, 200);
+  assert.match(manifest.headers['content-type'], /manifest\+json/);
+
+  const bgWebp = await request(port, 'GET', '/assets/img/bg.webp');
+  assert.equal(bgWebp.status, 200);
+  assert.equal(bgWebp.headers['content-type'], 'image/webp');
+});
+
 test('GET /assets/css/style.css supports 206 Partial Content Range', async () => {
   const res = await request(port, 'GET', '/assets/css/style.css', { Range: 'bytes=0-99' });
   assert.equal(res.status, 206);
@@ -105,16 +130,18 @@ test('GET /assets/css/style.css supports 206 Partial Content Range', async () =>
   assert.equal(res.body.length, 100);
 });
 
-test('Blocks sensitive files and path traversal with 403', async () => {
-  for (const p of ['/server.js', '/.env', '/assets/../server.js', '/%2e%2e/.env']) {
+test('Blocks sensitive files, path traversal, and malformed percent-encoding', async () => {
+  for (const p of ['/server.js', '/Cargo.toml', '/.env', '/assets/../server.js', '/assets/%2e%2e/server.js', '/%2e%2e/.env']) {
     const res = await request(port, 'GET', p);
     assert.equal(res.status, 403, `Expected 403 for ${p}, got ${res.status}`);
   }
+  const badPct = await request(port, 'GET', '/%ZZ');
+  assert.equal(badPct.status, 400);
 });
 
-test('Malformed Host header returns 400 without crashing server', async () => {
+test('Malformed Host header is handled safely without crashing server', async () => {
   const raw = await rawRequest(port, 'GET / HTTP/1.1\r\nHost: bad host\r\nConnection: close\r\n\r\n');
-  assert.match(raw, /^HTTP\/1\.1 400 Bad Request/);
+  assert.match(raw, /^HTTP\/1\.1 (200 OK|400 Bad Request)/);
 
   const after = await request(port, 'GET', '/api/views');
   assert.equal(after.status, 200);

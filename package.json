@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "node --check server.js && node --test test/smoke.test.js"
+    "test:node": "node --check server.js && node --test test/smoke.test.js",
+    "test:rs": "SMOKE_BIN=./target/release/profile-rs node --test test/smoke.test.js",
+    "test": "npm run test:node && (test ! -x ./target/release/profile-rs || npm run test:rs)"
   },
   "engines": {
     "node": ">=18"

@@ -205,6 +205,8 @@ html.is-touch #cursor-dot, html.is-touch #cursor-ring { display: none !important
 .bg-layer {
     position: fixed; inset: -10px;
     width: calc(100% + 20px); height: calc(100% + 20px);
+    background-image: url('../img/bg.jpg');
+    background-image: image-set(url('../img/bg.webp') type('image/webp'), url('../img/bg.jpg') type('image/jpeg'));
     background-size: cover; background-position: center;
     filter: blur(5px) brightness(0.35);
     transform: scale(1.02);
@@ -1267,7 +1269,7 @@ body.has-custom-cursor .entry-screen { cursor: none; }
     padding: 8px 12px;
     color: #fff; font-size: 0.78rem; font-weight: 700;
     text-align: center; cursor: pointer; text-decoration: none;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .rp-button:hover {
@@ -1307,7 +1309,7 @@ body.has-custom-cursor .entry-screen { cursor: none; }
     box-shadow: 0 8px 30px rgba(0,0,0,0.45);
     width: 100%;
     overflow: visible;
-    transition: all 0.3s ease;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 .bgm-player.integrated-player {
     margin-top: 12px;
@@ -1998,6 +2000,114 @@ textarea:focus-visible,
     text-align: left;
 }
 .anon-error.hidden { display: none; }
+
+.anon-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+}
+.anon-hint { opacity: 0.7; }
+@media (pointer: coarse), (max-width: 768px) {
+    .anon-hint { visibility: hidden; }
+}
+.anon-char-count.near-limit { color: var(--c-yellow); }
+.anon-char-count.at-limit { color: #f38ba8; font-weight: 700; }
+
+/* BGM Playlist Drawer Popup */
+.bgm-playlist-popup {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    background: rgba(18, 18, 30, 0.96);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 10px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(203, 166, 247, 0.18);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.bgm-playlist-popup.hidden {
+    display: none !important;
+}
+.bgm-playlist-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 6px 6px 6px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+}
+.bgm-playlist-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+.bgm-playlist-items {
+    max-height: 196px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.bgm-playlist-item {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 7px 10px;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.78rem;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.bgm-playlist-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+}
+.bgm-playlist-item.active {
+    background: rgba(180, 190, 254, 0.14);
+    border-color: rgba(180, 190, 254, 0.3);
+    color: #fff;
+    font-weight: 700;
+}
+.bgm-playlist-idx {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    min-width: 20px;
+    flex-shrink: 0;
+}
+.bgm-playlist-item.active .bgm-playlist-idx {
+    color: var(--accent-primary);
+}
+.bgm-playlist-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 
 /* Compact vertical spacing on 720p-768p laptops so card + BGM fit cleanly */
 @media (max-height: 820px) and (min-width: 769px) {

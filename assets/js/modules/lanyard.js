@@ -2,8 +2,8 @@
 // LANYARD MODULE: Discord Live Presence & Spotify
 // ==========================================
 
-import { DISCORD_ID, cfg, formatTime } from './core.js?v=9.3';
-import { playYouTubeTrack } from './audio.js?v=9.7';
+import { DISCORD_ID, cfg, formatTime } from './core.js?v=10.0';
+import { playYouTubeTrack } from './audio.js?v=10.0';
 
 const statusColors = { online: '#a6da95', idle: '#f9e2af', dnd: '#f38ba8', offline: '#a6adc8' };
 

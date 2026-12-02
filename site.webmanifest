@@ -1,0 +1,17 @@
+{
+  "name": "Aji - H | Profile",
+  "short_name": "Aji - H",
+  "description": "Aji - H's personal profile — Discord live presence, BGM player, game showcase & anonymous guestbook.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#16161e",
+  "theme_color": "#7aa2f7",
+  "icons": [
+    {
+      "src": "assets/img/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -66,6 +66,9 @@ const mime = {
   '.webm': 'audio/webm',
   '.mp3': 'audio/mpeg',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
   '.ttf': 'font/ttf'
@@ -394,7 +397,7 @@ const server = http.createServer((req, res) => {
   if (reqPath === '/') reqPath = '/index.html';
   // Block sensitive files from being served publicly
   // Security: Strict Whitelist for static file serving
-  const allowedPrefixes = ['/assets/', '/favicon.ico', '/index.html'];
+  const allowedPrefixes = ['/assets/', '/favicon.ico', '/index.html', '/robots.txt', '/sitemap.xml', '/site.webmanifest'];
   const lowerPath = reqPath.toLowerCase();
   
   if (lowerPath.includes('..') || lowerPath.includes('\0') || !allowedPrefixes.some(p => p.endsWith('/') ? lowerPath.startsWith(p) : lowerPath === p)) {
@@ -422,7 +425,7 @@ const server = http.createServer((req, res) => {
     const contentType = mime[ext] || 'application/octet-stream';
     const range = req.headers.range;
     const etag = `W/"${stats.size}-${Math.floor(stats.mtimeMs)}"`;
-    const cacheControl = ['.html', '.js'].includes(ext) ? 'no-cache, must-revalidate' : 'public, max-age=2592000';
+    const cacheControl = ['.html', '.js', '.txt', '.xml', '.webmanifest'].includes(ext) ? 'no-cache, must-revalidate' : 'public, max-age=2592000';
     const useGzip = !range && acceptsGzip(req) && (COMPRESSIBLE_EXT.has(ext) || contentType.startsWith('text/') || contentType.includes('json'));
 
     if (!range && req.headers['if-none-match'] === etag) {

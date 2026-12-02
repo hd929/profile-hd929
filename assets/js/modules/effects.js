@@ -2,7 +2,7 @@
 // EFFECTS MODULE: Cursor, Particles, Sparkles, Text Scramble
 // ==========================================
 
-import { cfg } from './core.js?v=9.3';
+import { cfg } from './core.js?v=10.0';
 
 // --- Custom Cursor ---
 const cursorDot = document.getElementById('cursor-dot');

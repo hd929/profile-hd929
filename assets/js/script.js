@@ -2,12 +2,12 @@
 // MAIN ENTRY POINT: Orchestrates all modules
 // ==========================================
 
-import { cfg, applyConfig, initLiveClock, initThemeSwitcher } from './modules/core.js?v=9.3';
-import { initCursor, tickCursor, initCanvas, tickSakura, createSparkles, tickSparkles, initTextScramble, isMobile, isTouch, playDiscordNameIntro } from './modules/effects.js?v=9.3';
-import { initCardTilt, resetTilt, initTabs, initEasterEggs } from './modules/card.js?v=9.3';
-import { initAudio, loadYouTubePlaylist, loadYouTubeAPI, tickVisualizer, bgmPlayer, initAudioContext } from './modules/audio.js?v=9.7';
-import { initLanyard } from './modules/lanyard.js?v=9.7';
-import { initMessageForm } from './modules/message.js?v=9.3';
+import { cfg, applyConfig, initLiveClock, initThemeSwitcher } from './modules/core.js?v=10.0';
+import { initCursor, tickCursor, initCanvas, tickSakura, createSparkles, tickSparkles, initTextScramble, isMobile, isTouch, playDiscordNameIntro } from './modules/effects.js?v=10.0';
+import { initCardTilt, resetTilt, initTabs, initEasterEggs } from './modules/card.js?v=10.0';
+import { initAudio, loadYouTubePlaylist, loadYouTubeAPI, tickVisualizer, bgmPlayer, initAudioContext } from './modules/audio.js?v=10.0';
+import { initLanyard } from './modules/lanyard.js?v=10.0';
+import { initMessageForm } from './modules/message.js?v=10.0';
 
 // --- Entry Screen Handler ---
 const entryScreen = document.getElementById('entry');

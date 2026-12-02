@@ -141,14 +141,37 @@ export function showToast(message) {
     }, 2500);
 }
 
+function fallbackCopyText(text) {
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+    } catch {
+        return false;
+    }
+}
+
 export function attachCopyListeners() {
     document.querySelectorAll('.social-icon[data-copy]').forEach(icon => {
         icon.onclick = () => {
             const textToCopy = icon.getAttribute('data-copy');
-            if (textToCopy) {
-                navigator.clipboard.writeText(textToCopy).then(() => {
-                    showToast(`<i class="fa-solid fa-circle-check" style="color: var(--c-green);"></i> Copied <b>${textToCopy}</b> to clipboard!`);
-                }).catch(() => {});
+            if (!textToCopy) return;
+            const notifyCopied = () => {
+                const safe = textToCopy.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                showToast(`<i class="fa-solid fa-circle-check" style="color: var(--c-green);"></i> Copied <b>${safe}</b> to clipboard!`);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy).then(notifyCopied).catch(() => {
+                    if (fallbackCopyText(textToCopy)) notifyCopied();
+                });
+            } else if (fallbackCopyText(textToCopy)) {
+                notifyCopied();
             }
         };
     });
@@ -175,13 +198,24 @@ export function initThemeSwitcher() {
         'atom': 'Atom One Dark ⚛️',
         'catppuccin': 'Catppuccin Mocha ☕'
     };
+    const themeColors = {
+        'tokyonight': '#7aa2f7',
+        'atom': '#61afef',
+        'catppuccin': '#cba6f7'
+    };
+    const applyThemeMeta = (theme) => {
+        document.documentElement.setAttribute('data-theme', theme);
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme && themeColors[theme]) metaTheme.setAttribute('content', themeColors[theme]);
+    };
+
     let currentThemeIndex = 0;
     const savedTheme = localStorage.getItem('profile_theme');
     if (savedTheme && themePresets.includes(savedTheme)) {
         currentThemeIndex = themePresets.indexOf(savedTheme);
-        document.documentElement.setAttribute('data-theme', savedTheme);
+        applyThemeMeta(savedTheme);
     } else {
-        document.documentElement.setAttribute('data-theme', 'tokyonight');
+        applyThemeMeta('tokyonight');
     }
 
     const themeBtn = document.getElementById('theme-btn');
@@ -189,7 +223,7 @@ export function initThemeSwitcher() {
         themeBtn.addEventListener('click', () => {
             currentThemeIndex = (currentThemeIndex + 1) % themePresets.length;
             const newTheme = themePresets[currentThemeIndex];
-            document.documentElement.setAttribute('data-theme', newTheme);
+            applyThemeMeta(newTheme);
             localStorage.setItem('profile_theme', newTheme);
             showToast(`🎨 Theme: <b>${themeNames[newTheme]}</b>`);
         });
